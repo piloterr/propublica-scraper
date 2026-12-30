@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="ProPublica Scraper API by Piloterr – scrape ProPublica data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=propublica-scraper"><img src="images/banner.png" alt="ProPublica Scraper API by Piloterr – scrape ProPublica data as JSON" width="100%"></a>
 </p>
 
 # ProPublica Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=propublica-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr ProPublica Scraper API** lets you extract public data from ProPublica as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **ProPublica Article API** — Read one ProPublica story: headline, byline, timestamps, and paragraphs.
-- **ProPublica Search API** — List ProPublica stories from the front page, a section URL, or a keyword.
+- **ProPublica Article API** — Read a ProPublica story from its URL: headline, summary, authors, dates, section, image and full text, for research and media monitoring.
+- **ProPublica Search API** — List ProPublica stories from the front page, a section URL or a title keyword, with their links, to follow investigative journalism.
 
 Use it for media monitoring, news aggregation, sentiment analysis, market intelligence or grounding LLM answers with fresh articles.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [ProPublica Article API](#propublica-article-api) | `/v2/propublica/article` | 100 | Read one ProPublica story |
-| [ProPublica Search API](#propublica-search-api) | `/v2/propublica/search` | 100 | List ProPublica stories from the front page, a section URL, or a keyword. |
+| [ProPublica Article API](#propublica-article-api) | `/v2/propublica/article` | 100 | Read a ProPublica story from its URL |
+| [ProPublica Search API](#propublica-search-api) | `/v2/propublica/search` | 100 | List ProPublica stories from the front page, a section URL or a title keyword, with their links, to follow investigative journalism. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for media monitoring, news aggregation, sentiment analysis, market intell
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=propublica-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## ProPublica Article API
 
-Read one ProPublica story: headline, byline, timestamps, and paragraphs.
+Read a ProPublica story from its URL: headline, summary, authors, dates, section, image and full text, for research and media monitoring.
 
 `GET | POST https://api.piloterr.com/v2/propublica/article` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -84,7 +84,12 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type PropublicaArticle = {
   url?: string;
   title?: string;
+  authors?: string[];
+  section?: string;
+  image_url?: string;
   paragraphs?: string[];
+  updated_at?: string;
+  description?: string;
   published_at?: string;
 };
 
@@ -120,13 +125,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 ```json
 {
-  "url": "https://www.propublica.org/article/private-school-enrollment-contracts-expulsions",
-  "title": "A Parent Raised Concerns About a Private School. His Son Wasn’t Allowed to Return.",
-  "paragraphs": [
-    "ProPublica is a nonprofit newsroom that investigates abuses of power. Sign up for our Saturday Story newsletter to hear directly from our…",
-    "These highlights were written by the reporters and editors who worked on this story."
+  "url": "https://www.propublica.org/article/fda-prescription-generic-medication-testing",
+  "title": "FDA to Expand Prescription Drug Testing After ProPublica Revealed Safety Concerns",
+  "authors": [
+    "example"
   ],
-  "published_at": "2026-12-05T10:00:00+00:00"
+  "section": "National",
+  "image_url": "https://www.propublica.org/wp-content/uploads/2026/11/20261125-Thilesen-FDA-Testing_DSC5742.jpg",
+  "paragraphs": [
+    "The Food and Drug Administration will test more prescription drugs for impurities and other dangerous quality lapses under an expanded pr…",
+    "About 90% of prescriptions in the United States are for generic drugs, many manufactured thousands of miles away in countries that includ…"
+  ],
+  "updated_at": "2026-12-02T15:02:30+00:00",
+  "description": "A ProPublica investigation last year found the Food and Drug Administration failed to regularly test generic medications that doctors war…",
+  "published_at": "2026-11-25T19:30:00+00:00"
 }
 ```
 
@@ -134,14 +146,19 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `title` | string |  |
-| `paragraphs` | string[] |  |
-| `published_at` | string |  |
+| `url` | string | URL of the story. |
+| `title` | string | Headline of the story. |
+| `authors` | string[] | Names of the authors. |
+| `section` | string | Section of the site. |
+| `image_url` | string | URL of the main image. |
+| `paragraphs` | string[] | Text of the story, one entry per paragraph. |
+| `updated_at` | string | Last update date in ISO 8601. |
+| `description` | string | Summary given by the page. |
+| `published_at` | string | Publication date in ISO 8601. |
 
 ## ProPublica Search API
 
-List ProPublica stories from the front page, a section URL, or a keyword.
+List ProPublica stories from the front page, a section URL or a title keyword, with their links, to follow investigative journalism.
 
 `GET | POST https://api.piloterr.com/v2/propublica/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -224,8 +241,12 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "results": [
     {
-      "url": "https://www.propublica.org/article/private-school-enrollment-contracts-expulsions",
-      "title": "A Parent Raised Concerns About a Private School. His Son Wasn’t Allowed to Return."
+      "url": "https://www.propublica.org/article/david-ortiz-interview-dominican-baseball-santo-caraballo",
+      "title": "David Ortiz Claims He Was a Victim in Partnership That Made Him Millions"
+    },
+    {
+      "url": "https://www.propublica.org/article/how-dominican-republic-baseball-factory-traps-players-mlb-santo-caraballo",
+      "title": "4 Months Ago: The Dominican Baseball Factory"
     }
   ],
   "pagination": {
@@ -242,10 +263,10 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Story cards with title, url and, when the page shows one, image_url. |
 | `results[].url` | string |  |
 | `results[].title` | string |  |
-| `pagination` | object |  |
+| `pagination` | object | page, per_page, total_results, total_pages and next. |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -279,7 +300,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — ProPublica plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — ProPublica plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=propublica-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -295,11 +316,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/propublica/article` **100**, `/v2/propublica/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/propublica/article` **100**, `/v2/propublica/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=propublica-scraper) for plans.
 
 ### What data does the ProPublica API return?
 
-Each endpoint returns structured JSON: **ProPublica Article** — `url`, `title`, `paragraphs`, `published_at`; **ProPublica Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
+Each endpoint returns structured JSON: **ProPublica Article** — `url`, `title`, `authors`, `section`, `image_url`, `paragraphs`; **ProPublica Search** — `results[]`, `results[].url`, `results[].title`, `pagination`, `pagination.next`, `pagination.page`.
 
 ### How do I paginate ProPublica results?
 
@@ -338,20 +359,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=propublica-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=propublica-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=propublica-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=propublica-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>ProPublica is a trademark of its respective owner. This repository is not affiliated with or endorsed by ProPublica. Examples are released under the MIT license.</sub>
